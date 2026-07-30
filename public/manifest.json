@@ -12,6 +12,12 @@
   },
   "content_scripts": [
     {
+      "js": ["page-hook.js"],
+      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "js": ["content-panel.js"],
       "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
       "run_at": "document_idle"
@@ -31,6 +37,12 @@
   "manifest_version": 3,
   "name": "图片视频无水印下载 - 豆包/Dola",
   "short_name": "豆包/Dola无水印下载",
-  "permissions": ["debugger", "tabs", "downloads"],
-  "version": "2.1.2"
+  "permissions": ["downloads"],
+  "version": "2.2.0",
+  "web_accessible_resources": [
+    {
+      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "resources": ["icon16.png", "icon48.png", "icon128.png"]
+    }
+  ]
 }

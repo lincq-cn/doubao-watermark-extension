@@ -32,6 +32,10 @@ const ENTRY_FILES = [
   {
     entryFile: path.join(PROJECT_ROOT, 'src/content/content-panel.js'),
     outFile: path.join(DIST_DIR, 'content-panel.js')
+  },
+  {
+    entryFile: path.join(PROJECT_ROOT, 'src/content/page-hook.js'),
+    outFile: path.join(DIST_DIR, 'page-hook.js')
   }
 ];
 
@@ -127,6 +131,7 @@ function createBuildOptions(entryConfig) {
     platform: 'browser',
     target: 'chrome120',
     legalComments: 'none',
+    loader: { '.css': 'text' },
     charset: 'utf8',
     sourcemap: false,
     logLevel: 'info'

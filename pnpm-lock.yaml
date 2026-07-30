@@ -6,6 +6,10 @@ settings:
 
 importers:
   .:
+    dependencies:
+      basiclightbox:
+        specifier: ^5.0.4
+        version: 5.0.4
     devDependencies:
       '@eslint/js':
         specifier: ^9.32.0
@@ -409,6 +413,12 @@ packages:
     resolution:
       {
         integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==
+      }
+
+  basiclightbox@5.0.4:
+    resolution:
+      {
+        integrity: sha512-EsuNWmfcFXWZOe0txKXsllYOC7bDpoaVLc4HHHlYKB/roymlZs+FBdLUU6rx2yPpnJZhulwheKdPjqr2k0+NGQ==
       }
 
   brace-expansion@1.1.16:
@@ -1041,6 +1051,8 @@ snapshots:
   argparse@2.0.1: {}
 
   balanced-match@1.0.2: {}
+
+  basiclightbox@5.0.4: {}
 
   brace-expansion@1.1.16:
     dependencies:
