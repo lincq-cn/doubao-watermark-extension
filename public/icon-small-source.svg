@@ -1,0 +1,30 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(44 30) rotate(52) scale(122)">
+      <stop stop-color="#E8F7FF" />
+      <stop offset="1" stop-color="#CBE9FF" />
+    </radialGradient>
+    <linearGradient id="hairGradient" x1="34" y1="28" x2="78" y2="72" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5D3C36" />
+      <stop offset="1" stop-color="#2B1A1A" />
+    </linearGradient>
+    <linearGradient id="badgeGradient" x1="74" y1="78" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6A7BFF" />
+      <stop offset="0.55" stop-color="#7C63F7" />
+      <stop offset="1" stop-color="#AF4CDD" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="64" cy="64" r="58" fill="url(#bgGradient)" />
+  <circle cx="64" cy="50" r="24" fill="#FFD9CC" />
+  <path d="M40 50C40 35.64 51.64 24 66 24C76.17 24 85.01 29.84 89.27 38.35C84.49 35.52 79.55 34 73.93 34C59.09 34 46.52 44.56 42.85 58.72C40.98 56.19 40 53.18 40 50Z" fill="url(#hairGradient)" />
+  <path d="M40.5 56C40.5 43.3 49.58 32.72 61.61 30.38C54.17 36.56 50.65 45.73 50.65 58.7V74.34C44.42 69.89 40.5 63.21 40.5 56Z" fill="url(#hairGradient)" />
+  <path d="M38 97C41.66 88.13 50.31 82 60.2 82H67.8C77.69 82 86.34 88.13 90 97C82.56 104.31 73.41 108 64 108C54.59 108 45.44 104.31 38 97Z" fill="#1D2028" />
+  <circle cx="53.5" cy="51.5" r="3.4" fill="#2E211F" />
+  <circle cx="71.5" cy="51.5" r="3.4" fill="#2E211F" />
+  <path d="M56.5 66.5C60.91 69.87 67.09 69.87 71.5 66.5" stroke="#D78073" stroke-width="3.5" stroke-linecap="round" />
+
+  <circle cx="95" cy="95" r="21" fill="url(#badgeGradient)" />
+  <path d="M95 84C96.93 84 98.5 85.57 98.5 87.5V95.12L101.12 92.5C102.49 91.13 104.71 91.13 106.07 92.5C107.44 93.86 107.44 96.08 106.07 97.44L97.47 106.04C96.1 107.41 93.9 107.41 92.53 106.04L83.93 97.44C82.56 96.08 82.56 93.86 83.93 92.5C85.29 91.13 87.51 91.13 88.88 92.5L91.5 95.12V87.5C91.5 85.57 93.07 84 95 84Z" fill="#FFFFFF" />
+  <path d="M85.5 107.5H104.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+</svg>

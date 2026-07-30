@@ -1,0 +1,36 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icon128.png",
+      "16": "icon16.png",
+      "48": "icon48.png"
+    },
+    "default_title": "图片视频无水印下载 - 豆包/Dola"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "js": ["content-panel.js"],
+      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "支持豆包与 Dola 的图片、视频无水印提取与下载。",
+  "host_permissions": [
+    "*://*.doubao.com/*",
+    "*://*.dola.com/*",
+    "*://*.byteintlapi.com/*"
+  ],
+  "icons": {
+    "128": "icon128.png",
+    "16": "icon16.png",
+    "48": "icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "图片视频无水印下载 - 豆包/Dola",
+  "short_name": "豆包/Dola无水印下载",
+  "permissions": ["debugger", "tabs", "downloads"],
+  "version": "2.1.2"
+}

@@ -1,0 +1,61 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(47 29) rotate(52) scale(123)">
+      <stop stop-color="#EAF7FF" />
+      <stop offset="1" stop-color="#CDEAFF" />
+    </radialGradient>
+    <linearGradient id="hairGradient" x1="32" y1="24" x2="86" y2="83" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5E3C37" />
+      <stop offset="0.42" stop-color="#472A26" />
+      <stop offset="1" stop-color="#231515" />
+    </linearGradient>
+    <linearGradient id="skinGradient" x1="46" y1="37" x2="78" y2="81" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFEADF" />
+      <stop offset="1" stop-color="#FFCDBF" />
+    </linearGradient>
+    <linearGradient id="neckGradient" x1="59" y1="74" x2="69" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD9CB" />
+      <stop offset="1" stop-color="#F6B8A6" />
+    </linearGradient>
+    <linearGradient id="shirtGradient" x1="40" y1="88" x2="89" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2D3038" />
+      <stop offset="1" stop-color="#15171D" />
+    </linearGradient>
+    <linearGradient id="badgeGradient" x1="82" y1="84" x2="113" y2="113" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8C84FF" />
+      <stop offset="1" stop-color="#6E62F4" />
+    </linearGradient>
+    <filter id="badgeShadow" x="72" y="74" width="46" height="46" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix" />
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+      <feOffset dy="3" />
+      <feGaussianBlur stdDeviation="3" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.384314 0 0 0 0 0.352941 0 0 0 0 0.85098 0 0 0 0.28 0" />
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_2" />
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_2" result="shape" />
+    </filter>
+  </defs>
+
+  <circle cx="64" cy="64" r="58" fill="url(#bgGradient)" />
+  <path d="M39 97.2C42.53 88.09 51.34 81.8 61.07 81.8H66.93C76.66 81.8 85.47 88.09 89 97.2C81.8 104.72 73.08 108.8 64 108.8C54.92 108.8 46.2 104.72 39 97.2Z" fill="url(#shirtGradient)" />
+  <path d="M58.4 76.8H69.6V86.4C69.6 89.49 67.09 92 64 92C60.91 92 58.4 89.49 58.4 86.4V76.8Z" fill="url(#neckGradient)" />
+  <ellipse cx="64" cy="51.2" rx="25.6" ry="28.4" fill="url(#skinGradient)" />
+  <path d="M39.5 49.5C40.28 36.08 50.95 25.4 64.37 24.6C71.72 24.17 78.15 26.78 83.08 31.21C88.48 36.06 91.26 42.6 90.97 49.78C88.3 45.41 84.73 42.31 80.1 40.29C73.51 37.42 66.18 37.64 59.62 40.58C52.26 43.88 46.22 49.79 41.28 56.71C39.93 54.58 39.34 52.18 39.5 49.5Z" fill="url(#hairGradient)" />
+  <path d="M44.2 47.7C44.2 38.26 49.87 30.14 58.01 26.48C52.95 31.78 50.45 39.2 50.45 48.78V63.9C50.45 70.24 48.14 75.66 44.23 79.52C41.76 75.96 40.3 71.63 40.3 66.96V54.52C40.3 52.12 41.72 49.95 44.2 47.7Z" fill="url(#hairGradient)" />
+  <path d="M80.12 27.62C86.25 32.65 90.18 40.29 90.18 48.85V66.43C90.18 70.82 88.93 74.93 86.76 78.41C83.84 74.44 82.14 69.59 82.14 64.34V48.17C82.14 40.16 81.21 33.4 80.12 27.62Z" fill="url(#hairGradient)" />
+  <path d="M39.2 47.93C43.77 40.25 50.61 34.19 58.9 30.97C67.39 27.68 76.88 28.16 84.14 33.34C87.38 35.64 89.96 38.67 91.6 42.27C89.46 36.17 85.47 31.07 80.15 27.66C75.07 24.41 69.02 23.12 62.81 24.25C52.78 26.07 44.22 33.63 39.2 47.93Z" fill="url(#hairGradient)" fill-opacity="0.88" />
+  <ellipse cx="53.2" cy="52.2" rx="4.2" ry="4.7" fill="#2E221F" />
+  <ellipse cx="72.8" cy="52.2" rx="4.2" ry="4.7" fill="#2E221F" />
+  <circle cx="54.1" cy="51.2" r="1.15" fill="#FFFFFF" />
+  <circle cx="73.7" cy="51.2" r="1.15" fill="#FFFFFF" />
+  <ellipse cx="64" cy="61.4" rx="3.2" ry="2.6" fill="#F4A695" fill-opacity="0.75" />
+  <path d="M57.4 69.6C61.32 72.24 66.68 72.24 70.6 69.6" stroke="#D78073" stroke-width="2.5" stroke-linecap="round" />
+  <ellipse cx="44.8" cy="59.6" rx="4.6" ry="5.3" fill="#FFCABB" />
+  <ellipse cx="83.2" cy="59.6" rx="4.6" ry="5.3" fill="#FFCABB" />
+
+  <g filter="url(#badgeShadow)">
+    <circle cx="96" cy="96" r="16" fill="url(#badgeGradient)" />
+    <path d="M96 87.7C97.55 87.7 98.8 88.95 98.8 90.5V96.34L100.57 94.57C101.67 93.47 103.45 93.47 104.55 94.57C105.65 95.67 105.65 97.45 104.55 98.55L97.98 105.12C96.88 106.22 95.1 106.22 94 105.12L87.43 98.55C86.33 97.45 86.33 95.67 87.43 94.57C88.53 93.47 90.31 93.47 91.41 94.57L93.2 96.36V90.5C93.2 88.95 94.45 87.7 96 87.7Z" fill="#FFFFFF" />
+    <path d="M89.5 106H102.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+  </g>
+</svg>
