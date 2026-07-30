@@ -10,11 +10,13 @@
     "icons": "node scripts/generate-icons.mjs",
     "icons:doubao": "node scripts/generate-icons.mjs --variant=doubao",
     "icons:store": "node scripts/generate-icons.mjs --variant=store",
-    "release": "node scripts/release.mjs",
+    "store-assets": "bash store-assets/render.sh",
+    "release": "pnpm check:store && node scripts/release.mjs",
     "lint": "eslint \"src/**/*.js\" \"scripts/**/*.mjs\" --max-warnings=0",
     "lint:fix": "pnpm lint --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:store": "node scripts/validate-store.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm build"
   },
   "devDependencies": {

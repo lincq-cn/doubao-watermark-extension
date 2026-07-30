@@ -13,21 +13,33 @@
   "content_scripts": [
     {
       "js": ["page-hook.js"],
-      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "matches": [
+        "https://doubao.com/*",
+        "https://*.doubao.com/*",
+        "https://dola.com/*",
+        "https://*.dola.com/*"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
       "js": ["content-panel.js"],
-      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "matches": [
+        "https://doubao.com/*",
+        "https://*.doubao.com/*",
+        "https://dola.com/*",
+        "https://*.dola.com/*"
+      ],
       "run_at": "document_idle"
     }
   ],
   "description": "支持豆包与 Dola 的图片、视频无水印提取与下载。",
   "host_permissions": [
-    "*://*.doubao.com/*",
-    "*://*.dola.com/*",
-    "*://*.byteintlapi.com/*"
+    "https://doubao.com/*",
+    "https://*.doubao.com/*",
+    "https://dola.com/*",
+    "https://*.dola.com/*",
+    "https://*.byteintlapi.com/*"
   ],
   "icons": {
     "128": "icon128.png",
@@ -35,13 +47,19 @@
     "48": "icon48.png"
   },
   "manifest_version": 3,
+  "minimum_chrome_version": "120",
   "name": "图片视频无水印下载 - 豆包/Dola",
   "short_name": "豆包/Dola无水印下载",
   "permissions": ["downloads"],
-  "version": "2.2.0",
+  "version": "1.0.0",
   "web_accessible_resources": [
     {
-      "matches": ["*://*.doubao.com/*", "*://*.dola.com/*"],
+      "matches": [
+        "https://doubao.com/*",
+        "https://*.doubao.com/*",
+        "https://dola.com/*",
+        "https://*.dola.com/*"
+      ],
       "resources": ["icon16.png", "icon48.png", "icon128.png"]
     }
   ]

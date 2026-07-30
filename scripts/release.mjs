@@ -10,19 +10,19 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(PROJECT_ROOT, 'dist');
 const RELEASE_DIR = path.join(PROJECT_ROOT, 'release');
-const PACKAGE_JSON_PATH = path.join(PROJECT_ROOT, 'package.json');
+const MANIFEST_JSON_PATH = path.join(PROJECT_ROOT, 'public', 'manifest.json');
 
 /**
  * @Author lcq
- * @Date 2026-07-30 10:34:17
- * @brief 读取当前项目版本号，用于生成带版本号的商店上传压缩包名称。
+ * @Date 2026-07-30 13:39:55
+ * @brief 读取扩展清单中的版本号，确保发布包名称与实际上架版本保持一致。
  * @param {void} 无参数。
- * @return {Promise<string>} 返回 package.json 中声明的版本号。
+ * @return {Promise<string>} 返回 manifest.json 中声明的扩展版本号。
  */
 async function readProjectVersion() {
-  const packageJsonContent = await readFile(PACKAGE_JSON_PATH, 'utf8');
-  const packageJson = JSON.parse(packageJsonContent);
-  return packageJson.version;
+  const manifestContent = await readFile(MANIFEST_JSON_PATH, 'utf8');
+  const manifest = JSON.parse(manifestContent);
+  return manifest.version;
 }
 
 /**

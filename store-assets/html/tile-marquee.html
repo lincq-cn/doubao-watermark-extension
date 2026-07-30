@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="shared.css" />
+    <title>顶部宣传图块 1400×560</title>
+    <style>
+      body {
+        width: 1400px;
+        height: 560px;
+      }
+      .marquee {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        color: #fff;
+      }
+      .marquee .deco {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .marquee .deco.d1 {
+        width: 420px;
+        height: 420px;
+        right: 260px;
+        top: -220px;
+      }
+      .marquee .deco.d2 {
+        width: 300px;
+        height: 300px;
+        left: -90px;
+        bottom: -160px;
+      }
+      .marquee .deco.d3 {
+        width: 160px;
+        height: 160px;
+        left: 560px;
+        bottom: -70px;
+      }
+
+      .left {
+        position: relative;
+        z-index: 1;
+        padding-left: 76px;
+        width: 760px;
+      }
+      .left .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .left .icon {
+        width: 88px;
+        height: 88px;
+        border-radius: 22px;
+        box-shadow: 0 10px 26px rgba(23, 32, 90, 0.35);
+      }
+      .left h1 {
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 12px rgba(31, 45, 120, 0.3);
+        line-height: 1.25;
+      }
+      .left .sub {
+        margin-top: 18px;
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.9);
+        letter-spacing: 0.5px;
+      }
+      .left .pills {
+        margin-top: 26px;
+        display: flex;
+        gap: 12px;
+      }
+      .left .pill {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .left .sites {
+        margin-top: 22px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+        letter-spacing: 1px;
+      }
+
+      /* 右侧迷你面板 */
+      .right {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .right .wm-host {
+        position: static;
+        transform: rotate(2.5deg);
+      }
+      .right .panel {
+        box-shadow: 0 24px 60px rgba(23, 32, 90, 0.45);
+      }
+      .float-badge {
+        position: absolute;
+        top: 78px;
+        right: 470px;
+        z-index: 2;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #4e6ef2;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(23, 32, 90, 0.3);
+        transform: rotate(-4deg);
+      }
+    </style>
+  </head>
+  <body class="brand-bg">
+    <div class="marquee">
+      <div class="deco d1"></div>
+      <div class="deco d2"></div>
+      <div class="deco d3"></div>
+
+      <div class="left">
+        <div class="brand-row">
+          <img class="icon" src="../../public/icon128.png" alt="" />
+          <h1>豆包 / Dola<br />无水印下载</h1>
+        </div>
+        <p class="sub">自动捕获会话中的 AI 生成素材，绕过水印直存高清原文件</p>
+        <div class="pills">
+          <div class="pill">🖼️ 图片原图</div>
+          <div class="pill">🎬 视频去水印</div>
+          <div class="pill">📦 批量下载</div>
+        </div>
+        <p class="sites">支持 doubao.com · dola.com</p>
+      </div>
+
+      <div class="right">
+        <div class="float-badge">✓ 无水印已捕获</div>
+        <div class="wm-host">
+          <section class="panel">
+            <div class="header">
+              <div class="header-main">
+                <img class="logo" src="../../public/icon128.png" alt="" />
+                <span class="title">无水印素材</span>
+              </div>
+              <div class="header-actions">
+                <div class="count-badge">
+                  <span class="count-badge-label">素材数</span
+                  ><span class="count-badge-value">4</span>
+                </div>
+                <button class="collapse-btn">▾</button>
+              </div>
+            </div>
+            <div class="list">
+              <div class="card">
+                <div class="thumb t1"><span>🌄</span></div>
+                <span class="card-tag">图片</span>
+              </div>
+              <div class="card">
+                <div class="thumb v1"><span>🌅</span></div>
+                <span class="card-tag">视频</span>
+                <div class="card-play"></div>
+              </div>
+              <div class="card">
+                <div class="thumb t3"><span>🐱</span></div>
+                <span class="card-tag">图片</span>
+              </div>
+              <div class="card">
+                <div class="thumb t4"><span>🌃</span></div>
+                <span class="card-tag">图片</span>
+              </div>
+            </div>
+            <div class="footer">
+              <div class="action-row">
+                <button class="btn-batch">
+                  <svg
+                    class="btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  全部下载
+                </button>
+                <button class="btn-select-mode">
+                  <svg
+                    class="btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="9 11 12 14 22 4" />
+                    <path
+                      d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+                    />
+                  </svg>
+                  勾选下载
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
