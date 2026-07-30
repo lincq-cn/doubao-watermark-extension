@@ -2,6 +2,22 @@
 
 这个目录已经补成了一个可构建、可格式化、可校验的 Chrome Extension 工程。
 
+## 图片展示
+
+### 功能截图
+
+![图片提取界面](store-assets/screenshot-1-images.png)
+
+![视频提取界面](store-assets/screenshot-2-video.png)
+
+![批量下载界面](store-assets/screenshot-3-batch.png)
+
+### 商店素材
+
+![Chrome 商店大图](store-assets/tile-marquee.png)
+
+![Chrome 商店小图](store-assets/tile-small.png)
+
 ## 目录说明
 
 - `src/background/service-worker.js`：后台拦截逻辑源码
