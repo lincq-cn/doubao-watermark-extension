@@ -46,7 +46,7 @@ pnpm check          # format:check + lint + build，提交前必跑
 | 方向                      | type                   | payload                                                                                                     |
 | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | page-hook → content-panel | `MEDIA_FOUND`          | `{ sourceKey, items: [{ type: 'image'\|'video', url, thumb? }], fallbackApis: [] }`                         |
-| page-hook → content-panel | `MEDIA_STATUS`         | `{ sourceKey, text }`                                                                                       |
+| page-hook → content-panel | `MEDIA_STATUS`         | `{ sourceKey, code }`（`code` 为状态码：`empty`），面板按当前语言译成文案                                   |
 | content-panel → page-hook | `REPLAY_CHAIN_SINGLE`  | 无，重放最近一次 chain/single 请求（DOM 新增 img/video 或其 src 变化时触发；hook 侧退避重试直到拿到新资源） |
 | content → background      | `DOWNLOAD_MEDIA`       | `{ url }`                                                                                                   |
 | content → background      | `BATCH_DOWNLOAD`       | `{ urls: [] }`                                                                                              |

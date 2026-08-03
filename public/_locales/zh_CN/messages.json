@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "图片视频无水印下载 - 豆包/Dola"
+  },
+  "appShortName": {
+    "message": "豆包/Dola无水印下载"
+  },
+  "appDescription": {
+    "message": "支持豆包与 Dola 的图片、视频无水印提取与下载。"
+  },
+  "actionTitle": {
+    "message": "图片视频无水印下载 - 豆包/Dola"
+  }
+}

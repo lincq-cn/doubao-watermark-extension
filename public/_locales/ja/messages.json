@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "透かしなしメディアダウンロード - Doubao/Dola"
+  },
+  "appShortName": {
+    "message": "Doubao/Dola"
+  },
+  "appDescription": {
+    "message": "DoubaoとDolaから透かしのない画像・動画を抽出してダウンロードします。"
+  },
+  "actionTitle": {
+    "message": "透かしなしメディアダウンロード - Doubao/Dola"
+  }
+}

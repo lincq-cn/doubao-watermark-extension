@@ -3,14 +3,26 @@
 // made with 💜 by hope0719
 import * as basicLightbox from 'basiclightbox';
 import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
+import {
+  initI18n,
+  t,
+  setLang,
+  getLangPref,
+  onLanguageChange,
+  isRtl,
+  LANGUAGES
+} from './i18n.js';
 
-(function () {
+(async function () {
   const PANEL_ID = 'watermark-free-media-panel';
   const items = new Map();
 
   if (document.getElementById(PANEL_ID)) {
     return;
   }
+
+  // 先确定语言再渲染 UI，避免启动时先显示默认语言再闪切成用户语言
+  await initI18n();
 
   const host = document.createElement('div');
   host.id = PANEL_ID;
@@ -41,7 +53,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         opacity: 0;
       }
     </style>
-    <div class="toast">豆包无水印拦截已启动</div>
+    <div class="toast">${t('toastStarted')}</div>
   `;
   setTimeout(() => {
     toastShadow.querySelector('.toast').classList.add('fade-out');
@@ -67,7 +79,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       }
 
       .panel {
-        width: 320px;
+        width: 336px;
         display: flex;
         flex-direction: column;
         border-radius: 12px;
@@ -133,6 +145,10 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         line-height: 1.2;
         letter-spacing: 0.2px;
         color: #1f2329;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .header-actions {
@@ -152,6 +168,8 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .count-badge-label {
@@ -383,6 +401,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        flex-wrap: wrap;
       }
 
       .selecting .batch-bar {
@@ -392,10 +411,8 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       .batch-info {
         font-size: 12px;
         color: #4e5969;
-      }
-
-      .batch-info strong {
-        color: #4e6ef2;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .batch-actions {
@@ -414,6 +431,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         font-weight: 600;
         cursor: pointer;
         transition: background 0.15s ease;
+        white-space: nowrap;
       }
 
       .btn-confirm:hover {
@@ -430,6 +448,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         font-size: 12px;
         cursor: pointer;
         transition: all 0.15s ease;
+        white-space: nowrap;
       }
 
       .btn-cancel:hover {
@@ -453,7 +472,8 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       }
 
       .btn-batch {
-        flex: 1;
+        flex: 1 1 0%;
+        min-width: 0;
         height: 34px;
         border: none;
         border-radius: 8px;
@@ -479,7 +499,8 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       }
 
       .btn-select-mode {
-        flex: 1;
+        flex: 1 1 0%;
+        min-width: 0;
         height: 34px;
         border: 1px solid #4e6ef2;
         border-radius: 8px;
@@ -506,6 +527,15 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         background: #fff;
       }
 
+      /* 底部主按钮：图标固定不缩，文字过长时单行省略，避免挤压图标/按钮变形 */
+      .btn-batch > span,
+      .btn-select-mode > span {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       .btn-select-all {
         height: 30px;
         padding: 0 12px;
@@ -516,6 +546,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         font-size: 12px;
         cursor: pointer;
         transition: all 0.15s ease;
+        white-space: nowrap;
       }
 
       .btn-select-all:hover {
@@ -549,6 +580,191 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       .panel.collapsed .footer {
         display: none;
       }
+
+      /* ── Settings ── */
+      .settings-btn {
+        width: 22px;
+        height: 22px;
+        border: none;
+        border-radius: 6px;
+        background: #f2f3f5;
+        color: #86909c;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s, transform 0.2s;
+        flex-shrink: 0;
+        padding: 0;
+      }
+
+      .settings-btn:hover {
+        background: #e5e6eb;
+        color: #4e5969;
+      }
+
+      .settings-btn.active {
+        background: #eef3ff;
+        color: #4e6ef2;
+      }
+
+      .settings-btn .gear-icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      .settings-popup {
+        position: absolute;
+        right: 14px;
+        width: 252px;
+        border-radius: 12px;
+        border: 1px solid #e5e6eb;
+        background: #ffffff;
+        box-shadow: 0 8px 28px rgba(31, 35, 41, 0.16), 0 2px 8px rgba(31, 35, 41, 0.06);
+        overflow: hidden;
+        z-index: 20;
+        display: none;
+        animation: settingsIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .settings-popup.open {
+        display: block;
+      }
+
+      @keyframes settingsIn {
+        from {
+          opacity: 0;
+          transform: translateY(-6px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .settings-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f2329;
+      }
+
+      .settings-close {
+        width: 20px;
+        height: 20px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #86909c;
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .settings-close:hover {
+        background: #f2f3f5;
+        color: #4e5969;
+      }
+
+      .settings-label {
+        padding: 10px 14px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: #86909c;
+      }
+
+      .settings-list {
+        max-height: 280px;
+        overflow-y: auto;
+        padding: 4px 6px 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(78, 110, 242, 0.25) transparent;
+      }
+
+      .lang-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #1f2329;
+        font-size: 13px;
+        text-align: start;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .lang-option:hover {
+        background: #f2f3f5;
+      }
+
+      .lang-option.selected {
+        background: #eef3ff;
+        color: #3f5de0;
+        font-weight: 600;
+      }
+
+      .lang-names {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .lang-native {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lang-hint {
+        font-size: 11px;
+        font-weight: 400;
+        color: #86909c;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lang-option.selected .lang-hint {
+        color: #7c96f5;
+      }
+
+      .lang-check {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #4e6ef2;
+        color: #ffffff;
+        font-size: 10px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .lang-option.selected .lang-check {
+        display: flex;
+      }
     </style>
 
     <section class="panel" aria-label="无水印资源面板">
@@ -556,46 +772,58 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         <div class="header-main">
           <img class="logo" alt="" />
           <div class="title-group">
-            <span class="title">无水印素材</span>
+            <span class="title" data-i18n="panelTitle">无水印素材</span>
           </div>
         </div>
         <div class="header-actions">
           <div class="count-badge">
-            <span class="count-badge-label">素材数</span>
+            <span class="count-badge-label" data-i18n="countLabel">素材数</span>
             <span class="count-badge-value">0</span>
           </div>
-          <button class="collapse-btn" title="收起/展开">▾</button>
+          <button class="settings-btn" type="button" title="设置" data-i18n-title="settingsOpen" aria-haspopup="dialog" aria-expanded="false">
+            <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="collapse-btn" title="收起/展开" data-i18n-title="collapseTitle">▾</button>
         </div>
       </div>
 
       <div class="list">
         <div class="empty">
           <div class="empty-icon">📡</div>
-          <span>等待捕获资源…</span>
+          <span></span>
         </div>
       </div>
 
       <div class="footer">
         <div class="batch-bar">
-          <span class="batch-info">已选 <strong class="selected-count">0</strong> 项</span>
+          <span class="batch-info"></span>
           <div class="batch-actions">
-            <button class="btn-select-all">全选</button>
-            <button class="btn-cancel">取消</button>
-            <button class="btn-confirm">下载</button>
+            <button class="btn-select-all" data-i18n="selectAll">全选</button>
+            <button class="btn-cancel" data-i18n="cancel">取消</button>
+            <button class="btn-confirm" data-i18n="confirm">下载</button>
           </div>
         </div>
         <div class="action-row">
           <button class="btn-batch" disabled>
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            全部下载
+            <span data-i18n="downloadAll">全部下载</span>
           </button>
           <button class="btn-select-mode" disabled>
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            勾选下载
+            <span data-i18n="selectMode">勾选下载</span>
           </button>
         </div>
       </div>
     </section>
+
+    <div class="settings-popup" role="dialog" aria-label="设置">
+      <div class="settings-head">
+        <span class="settings-title" data-i18n="settingsTitle">设置</span>
+        <button class="settings-close" type="button" title="关闭" data-i18n-title="close">✕</button>
+      </div>
+      <div class="settings-label" data-i18n="settingsLanguage">语言</div>
+      <div class="settings-list"></div>
+    </div>
   `;
 
   /* ── DOM refs ── */
@@ -604,16 +832,43 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
   const list = shadow.querySelector('.list');
   const countBadgeValue = shadow.querySelector('.count-badge-value');
   const collapseBtn = shadow.querySelector('.collapse-btn');
+  const settingsBtn = shadow.querySelector('.settings-btn');
+  const settingsPopup = shadow.querySelector('.settings-popup');
+  const settingsList = shadow.querySelector('.settings-list');
+  const settingsClose = shadow.querySelector('.settings-close');
+  const batchInfo = shadow.querySelector('.batch-info');
   const btnBatch = shadow.querySelector('.btn-batch');
   const btnSelectMode = shadow.querySelector('.btn-select-mode');
   const btnSelectAll = shadow.querySelector('.btn-select-all');
   const btnCancel = shadow.querySelector('.btn-cancel');
   const btnConfirm = shadow.querySelector('.btn-confirm');
-  const selectedCountEl = shadow.querySelector('.selected-count');
 
   let currentSourceKey = '';
-  let statusText = '等待捕获资源…';
+  let statusCode = 'waiting';
   const checkedUrls = new Set();
+
+  /* ── 静态文案 + 版面方向：语言变化时整体重刷 ── */
+  function applyStaticTexts() {
+    host.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+    shadow.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    shadow.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.title = t(el.dataset.i18nTitle);
+    });
+    panel.setAttribute('aria-label', t('panelAria'));
+    settingsPopup.setAttribute('aria-label', t('settingsTitle'));
+    updateSelectedCount();
+  }
+
+  onLanguageChange(() => {
+    applyStaticTexts();
+    buildSettingsList();
+    render();
+  });
+
+  applyStaticTexts();
+  render();
 
   /* ── Drag to move ── 想把我拖到哪都行，我很乖的 */
   const header = shadow.querySelector('.header');
@@ -624,7 +879,12 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
   let hostStartY = 0;
 
   header.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.collapse-btn')) return;
+    if (
+      e.target.closest('.collapse-btn') ||
+      e.target.closest('.settings-btn')
+    ) {
+      return;
+    }
     if (e.button !== 0) return;
     dragging = true;
     header.classList.add('dragging');
@@ -671,6 +931,80 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
   collapseBtn.addEventListener('click', () => {
     panel.classList.toggle('collapsed');
     collapseBtn.textContent = panel.classList.contains('collapsed') ? '▸' : '▾';
+  });
+
+  /* ── Settings popup ── 齿轮打开设置弹窗，语言选择即时生效 */
+  let settingsOpen = false;
+
+  function toggleSettings(open) {
+    settingsOpen = open;
+    settingsPopup.classList.toggle('open', open);
+    settingsBtn.classList.toggle('active', open);
+    settingsBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      // 面板贴视口底部，弹窗向下展开会被裁掉，改成从表头向上展开
+      settingsPopup.style.bottom =
+        panel.offsetHeight - header.offsetHeight + 8 + 'px';
+      buildSettingsList();
+    }
+  }
+
+  function buildSettingsList() {
+    settingsList.textContent = '';
+    for (const lang of LANGUAGES) {
+      const isAuto = lang.code === 'auto';
+      const selected = (isAuto ? 'auto' : lang.code) === getLangPref();
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'lang-option' + (selected ? ' selected' : '');
+
+      const names = document.createElement('span');
+      names.className = 'lang-names';
+      const native = document.createElement('span');
+      native.className = 'lang-native';
+      native.textContent = isAuto ? t('followBrowser') : lang.native;
+      names.appendChild(native);
+      if (!isAuto && lang.hint) {
+        const hint = document.createElement('span');
+        hint.className = 'lang-hint';
+        hint.textContent = lang.hint;
+        names.appendChild(hint);
+      }
+
+      const check = document.createElement('span');
+      check.className = 'lang-check';
+      check.textContent = '✓';
+
+      option.append(names, check);
+      option.addEventListener('click', () => {
+        setLang(isAuto ? 'auto' : lang.code);
+      });
+      settingsList.appendChild(option);
+    }
+  }
+
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSettings(!settingsOpen);
+  });
+
+  settingsClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSettings(false);
+  });
+
+  // 点击弹窗外部任意处收起；Shadow DOM 内的点击会重定向到 host，
+  // 所以 host.contains(target) 能区分「点里面」还是「点外面」
+  document.addEventListener('mousedown', (e) => {
+    if (!settingsOpen) return;
+    if (host.contains(e.target)) return;
+    toggleSettings(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && settingsOpen) {
+      toggleSettings(false);
+    }
   });
 
   /* ── Lightbox ── 大图/视频预览，交给 basicLightbox 啦 */
@@ -815,7 +1149,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     const downloadBtn = document.createElement('button');
     downloadBtn.className = 'wm-lightbox-download';
     downloadBtn.type = 'button';
-    downloadBtn.textContent = '⬇ 下载';
+    downloadBtn.textContent = `⬇ ${t('lightboxDownload')}`;
     const closeBtn = document.createElement('button');
     closeBtn.className = 'wm-lightbox-close';
     closeBtn.type = 'button';
@@ -855,7 +1189,10 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       const spinner = document.createElement('div');
       spinner.className = 'wm-lightbox-spinner';
       const tip = document.createElement('span');
-      tip.textContent = item.type === 'image' ? '图片加载中…' : '视频加载中…';
+      tip.textContent =
+        item.type === 'image'
+          ? t('lightboxLoadingImage')
+          : t('lightboxLoadingVideo');
       loading.append(spinner, tip);
       holderEl.appendChild(loading);
 
@@ -876,7 +1213,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
         'error',
         () => {
           loading.classList.add('failed');
-          tip.textContent = '加载失败，请重试';
+          tip.textContent = t('lightboxLoadFailed');
           toolbarEl.classList.remove('is-hidden');
         },
         { once: true }
@@ -1090,7 +1427,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
   }
 
   function updateSelectedCount() {
-    selectedCountEl.textContent = String(checkedUrls.size);
+    batchInfo.textContent = t('selected', { count: checkedUrls.size });
   }
 
   /* ── 页面 Hook 通过 window.postMessage 把抓到的资源递过来 ── */
@@ -1100,11 +1437,11 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     if (!data || data.source !== 'WM_PAGE_HOOK' || !data.payload) return;
     const message = data.payload;
 
-    if (message.type === 'MEDIA_STATUS' && typeof message.text === 'string') {
+    if (message.type === 'MEDIA_STATUS' && message.code) {
       resetForSource(message.sourceKey);
       items.clear();
       exitSelectMode();
-      statusText = message.text;
+      statusCode = message.code;
       render();
       return;
     }
@@ -1114,7 +1451,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       items.clear();
       exitSelectMode();
       addItems(message.items);
-      statusText = items.size ? '' : '未提取到资源';
+      statusCode = items.size ? 'waiting' : 'empty';
       render();
 
       // 豆包视频地址要 background 跨域二次请求才能拿到，图片先上墙，视频随后补
@@ -1176,7 +1513,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     if (!uniqueApis.length) return;
 
     if (!items.size) {
-      statusText = '正在获取豆包无水印视频…';
+      statusCode = 'resolving';
       render();
     }
 
@@ -1191,7 +1528,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     if (sourceKey !== currentSourceKey) return;
 
     addItems(foundItems);
-    statusText = items.size ? '' : '未提取到资源';
+    statusCode = items.size ? 'waiting' : 'empty';
     render();
   }
 
@@ -1214,7 +1551,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
       currentSourceKey = sourceKey;
       items.clear();
       exitSelectMode();
-      statusText = '';
+      statusCode = 'waiting';
     }
   }
 
@@ -1222,26 +1559,26 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
    * @Author: lcq
    * @Date: 2026-07-30 12:49:51
    * @brief 生成面板空状态使用的统一文案，避免不同空状态提示语不一致。
-   * @param {string} currentStatusText 当前面板状态文案。
+   * @param {string} currentStatusCode 当前面板状态码（waiting / empty / resolving）。
    * @return {{ emptyText: string, emptyIcon: string }} 返回空状态文案和图标。
    */
-  function getPanelStatusCopy(currentStatusText) {
-    if (currentStatusText === '正在获取豆包无水印视频…') {
+  function getPanelStatusCopy(currentStatusCode) {
+    if (currentStatusCode === 'resolving') {
       return {
-        emptyText: '正在解析视频源，请稍等',
+        emptyText: t('emptyResolving'),
         emptyIcon: '⌛'
       };
     }
 
-    if (currentStatusText === '未提取到资源') {
+    if (currentStatusCode === 'empty') {
       return {
-        emptyText: '试试打开图片或播放视频后再看这里',
+        emptyText: t('emptyEmpty'),
         emptyIcon: '🗂'
       };
     }
 
     return {
-      emptyText: '打开图片或播放视频后，素材会自动出现在这里',
+      emptyText: t('emptyWelcome'),
       emptyIcon: '📡'
     };
   }
@@ -1255,7 +1592,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     list.classList.toggle('has-items', items.size > 0);
 
     if (!items.size) {
-      const panelStatus = getPanelStatusCopy(statusText);
+      const panelStatus = getPanelStatusCopy(statusCode);
       const empty = document.createElement('div');
       empty.className = 'empty';
       const icon = document.createElement('div');
@@ -1307,7 +1644,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
 
     const tag = document.createElement('span');
     tag.className = 'card-tag';
-    tag.textContent = item.type === 'image' ? '图片' : '视频';
+    tag.textContent = item.type === 'image' ? t('tagImage') : t('tagVideo');
     card.appendChild(tag);
 
     if (item.type === 'video') {
@@ -1319,7 +1656,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     const downloadBtn = document.createElement('button');
     downloadBtn.className = 'card-download';
     downloadBtn.type = 'button';
-    downloadBtn.title = '下载';
+    downloadBtn.title = t('downloadTitle');
     downloadBtn.textContent = '⬇';
     downloadBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1365,7 +1702,7 @@ import basicLightboxCss from 'basiclightbox/dist/basicLightbox.min.css';
     icon.className = 'card-fallback-icon';
     icon.textContent = '🖼';
     const text = document.createElement('span');
-    text.textContent = '加载失败';
+    text.textContent = t('loadFailed');
     fallback.append(icon, text);
     return fallback;
   }

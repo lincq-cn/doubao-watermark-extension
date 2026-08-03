@@ -555,7 +555,7 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
     if (items.length || fallbackApis.length) {
       postToPanel({ type: 'MEDIA_FOUND', sourceKey, items, fallbackApis });
     } else {
-      postToPanel({ type: 'MEDIA_STATUS', sourceKey, text: '未提取到资源' });
+      postToPanel({ type: 'MEDIA_STATUS', sourceKey, code: 'empty' });
     }
 
     console.debug(

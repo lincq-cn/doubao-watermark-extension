@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "워터마크 없는 미디어 다운로드 - Doubao/Dola"
+  },
+  "appShortName": {
+    "message": "Doubao/Dola"
+  },
+  "appDescription": {
+    "message": "Doubao와 Dola에서 워터마크 없는 이미지와 동영상을 추출하여 다운로드합니다."
+  },
+  "actionTitle": {
+    "message": "워터마크 없는 미디어 다운로드 - Doubao/Dola"
+  }
+}
