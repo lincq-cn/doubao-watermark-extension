@@ -51,7 +51,7 @@
   "minimum_chrome_version": "120",
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShortName__",
-  "permissions": ["downloads"],
+  "permissions": ["downloads", "storage"],
   "version": "1.0.1",
   "web_accessible_resources": [
     {

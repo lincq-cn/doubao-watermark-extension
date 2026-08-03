@@ -24,6 +24,52 @@ import {
   // 先确定语言再渲染 UI，避免启动时先显示默认语言再闪切成用户语言
   await initI18n();
 
+  /* ── 悬浮球常量 + 站点级状态存储 ── */
+  const BALL_SIZE = 48; // 球直径
+  const BALL_STRIP = 7; // 半隐藏时露出的边宽
+  const BALL_MARGIN = 16; // 完全滑出时距屏幕边缘的间距
+  // 状态按站点分开记忆：doubao.com / dola.com 各自记住折叠/展开，位置不持久化
+  const SITE_KEY = location.hostname
+    .split('.')
+    .slice(-2)
+    .join('.')
+    .toLowerCase();
+  const STATE_KEY = `wm_panel_state_${SITE_KEY}`;
+
+  // 面板/球各自记住自己的位置：ballEdge+ballPos 是球贴边位置，panelX/Y 是展开面板位置
+  const state = {
+    collapsed: false,
+    ballEdge: isRtl() ? 'left' : 'right',
+    ballPos: 0.72, // 球在贴边上的位置（0..1 归一化）
+    panelX: null,
+    panelY: null
+  };
+  let dragMode = 'none'; // none | panel | ball
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let hostStartX = 0;
+  let hostStartY = 0;
+  let ballHover = false;
+  let saveTimer = 0;
+  let stateDirty = false;
+  try {
+    const data = await chrome.storage.local.get(STATE_KEY);
+    const saved = data[STATE_KEY] || {};
+    state.collapsed = !!saved.collapsed;
+    // 悬浮球只支持左右贴边
+    if (saved.ballEdge === 'left' || saved.ballEdge === 'right') {
+      state.ballEdge = saved.ballEdge;
+    }
+    if (typeof saved.ballPos === 'number') state.ballPos = saved.ballPos;
+    if (typeof saved.panelX === 'number' && typeof saved.panelY === 'number') {
+      state.panelX = saved.panelX;
+      state.panelY = saved.panelY;
+    }
+  } catch {
+    // 读取失败就用默认状态
+  }
+
   const host = document.createElement('div');
   host.id = PANEL_ID;
   document.documentElement.appendChild(host);
@@ -66,10 +112,13 @@ import {
       :host {
         all: initial;
         position: fixed;
-        right: 16px;
-        bottom: 16px;
         z-index: 2147483647;
         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        transition: left 0.25s ease, top 0.25s ease;
+      }
+
+      :host(.no-transition) {
+        transition: none;
       }
 
       * {
@@ -562,7 +611,7 @@ import {
         border-radius: 6px;
         background: #f2f3f5;
         color: #86909c;
-        font-size: 11px;
+        font-size: 13px;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -576,9 +625,75 @@ import {
         color: #4e5969;
       }
 
-      .panel.collapsed .list,
-      .panel.collapsed .footer {
+      .panel.hidden {
         display: none;
+      }
+
+      /* ── Floating ball ── 折叠后的半隐藏悬浮球：悬停滑出、点击展开、拖拽贴边 */
+      .ball {
+        display: flex;
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #e5e6eb;
+        box-shadow: 0 6px 20px rgba(31, 35, 41, 0.18), 0 2px 8px rgba(31, 35, 41, 0.08);
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        user-select: none;
+        animation: ballPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .ball.hidden {
+        display: none;
+      }
+
+      .ball:hover {
+        border-color: #c9d4f6;
+      }
+
+      .ball-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        pointer-events: none;
+      }
+
+      .ball-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #f53f3f;
+        border: 2px solid #ffffff;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .ball-badge.hidden {
+        display: none;
+      }
+
+      @keyframes ballPop {
+        from {
+          opacity: 0;
+          transform: scale(0.4);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
 
       /* ── Settings ── */
@@ -783,7 +898,7 @@ import {
           <button class="settings-btn" type="button" title="设置" data-i18n-title="settingsOpen" aria-haspopup="dialog" aria-expanded="false">
             <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
-          <button class="collapse-btn" title="收起/展开" data-i18n-title="collapseTitle">▾</button>
+          <button class="collapse-btn" title="收起面板" data-i18n-title="collapseTitle">✕</button>
         </div>
       </div>
 
@@ -816,6 +931,11 @@ import {
       </div>
     </section>
 
+    <div class="ball" role="button" tabindex="0" data-i18n-title="collapseTitle" aria-label="">
+      <img class="ball-icon" alt="" />
+      <span class="ball-badge hidden">0</span>
+    </div>
+
     <div class="settings-popup" role="dialog" aria-label="设置">
       <div class="settings-head">
         <span class="settings-title" data-i18n="settingsTitle">设置</span>
@@ -832,6 +952,10 @@ import {
   const list = shadow.querySelector('.list');
   const countBadgeValue = shadow.querySelector('.count-badge-value');
   const collapseBtn = shadow.querySelector('.collapse-btn');
+  const ball = shadow.querySelector('.ball');
+  const ballIcon = shadow.querySelector('.ball-icon');
+  const ballBadge = shadow.querySelector('.ball-badge');
+  ballIcon.src = chrome.runtime.getURL('icon48.png');
   const settingsBtn = shadow.querySelector('.settings-btn');
   const settingsPopup = shadow.querySelector('.settings-popup');
   const settingsList = shadow.querySelector('.settings-list');
@@ -857,6 +981,7 @@ import {
       el.title = t(el.dataset.i18nTitle);
     });
     panel.setAttribute('aria-label', t('panelAria'));
+    ball.setAttribute('aria-label', t('collapseTitle'));
     settingsPopup.setAttribute('aria-label', t('settingsTitle'));
     updateSelectedCount();
   }
@@ -870,13 +995,12 @@ import {
   applyStaticTexts();
   render();
 
-  /* ── Drag to move ── 想把我拖到哪都行，我很乖的 */
+  /* ── Drag to move ── 面板拖 header 自由移动；悬浮球拖拽后贴边吸附 */
   const header = shadow.querySelector('.header');
-  let dragging = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let hostStartX = 0;
-  let hostStartY = 0;
+
+  function clampNum(value, min, max) {
+    return Math.max(min, Math.min(value, max));
+  }
 
   header.addEventListener('mousedown', (e) => {
     if (
@@ -886,8 +1010,10 @@ import {
       return;
     }
     if (e.button !== 0) return;
-    dragging = true;
+    dragMode = 'panel';
+    dragMoved = false;
     header.classList.add('dragging');
+    host.classList.add('no-transition');
 
     const rect = host.getBoundingClientRect();
     hostStartX = rect.left;
@@ -895,43 +1021,217 @@ import {
     dragStartX = e.clientX;
     dragStartY = e.clientY;
 
-    host.style.right = 'auto';
-    host.style.bottom = 'auto';
-    host.style.left = hostStartX + 'px';
-    host.style.top = hostStartY + 'px';
-
     e.preventDefault();
   });
 
   document.addEventListener('mousemove', (e) => {
-    if (!dragging) return;
+    if (dragMode === 'none') return;
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
 
-    let newX = hostStartX + dx;
-    let newY = hostStartY + dy;
-
-    const rect = host.getBoundingClientRect();
-    const maxX = window.innerWidth - rect.width;
-    const maxY = window.innerHeight - rect.height;
-    newX = Math.max(0, Math.min(newX, maxX));
-    newY = Math.max(0, Math.min(newY, maxY));
-
-    host.style.left = newX + 'px';
-    host.style.top = newY + 'px';
+    if (dragMode === 'panel') {
+      const rect = host.getBoundingClientRect();
+      const maxX = Math.max(0, window.innerWidth - rect.width);
+      const maxY = Math.max(0, window.innerHeight - rect.height);
+      host.style.left = clampNum(hostStartX + dx, 0, maxX) + 'px';
+      host.style.top = clampNum(hostStartY + dy, 0, maxY) + 'px';
+    } else if (dragMode === 'ball') {
+      const maxX = Math.max(0, window.innerWidth - BALL_SIZE);
+      const maxY = Math.max(0, window.innerHeight - BALL_SIZE);
+      host.style.left = clampNum(hostStartX + dx, 0, maxX) + 'px';
+      host.style.top = clampNum(hostStartY + dy, 0, maxY) + 'px';
+    }
   });
 
-  document.addEventListener('mouseup', () => {
-    if (!dragging) return;
-    dragging = false;
-    header.classList.remove('dragging');
+  document.addEventListener('mouseup', (e) => {
+    if (dragMode === 'none') return;
+    const mode = dragMode;
+    dragMode = 'none';
+    host.classList.remove('no-transition');
+
+    if (mode === 'panel') {
+      header.classList.remove('dragging');
+      // 面板位置各自记住，下次展开回到这里
+      const rect = host.getBoundingClientRect();
+      state.panelX = rect.left;
+      state.panelY = rect.top;
+      saveState();
+    } else if (mode === 'ball') {
+      if (!dragMoved) {
+        setCollapsed(false);
+      } else {
+        // 松手处若落在贴边热区，立即让球滑出，便于确认落点
+        ballHover = ballHoverZoneActive(e.clientX, e.clientY);
+        snapBallToEdge();
+      }
+    }
   });
 
-  /* ── Collapse ── */
+  /* ── Collapse: 收起变成贴边隐藏的悬浮球，点击球展开回面板 ── */
   collapseBtn.addEventListener('click', () => {
-    panel.classList.toggle('collapsed');
-    collapseBtn.textContent = panel.classList.contains('collapsed') ? '▸' : '▾';
+    setCollapsed(true);
   });
+
+  // 半隐藏球用屏幕边缘固定热区判定悬停，而不是球自身的 mouseenter/mouseleave。
+  // 否则鼠标停在边上时球「滑出→鼠标被球甩开→收回→鼠标又回到球上」会不停抖动，球也抓不住
+  function ballHoverZoneActive(clientX, clientY) {
+    if (!state.collapsed) return false;
+    const spanY = Math.max(1, window.innerHeight - BALL_SIZE);
+    const top = clampNum(state.ballPos * spanY, 0, spanY);
+    const padY = 10;
+    if (clientY < top - padY || clientY > top + BALL_SIZE + padY) return false;
+    const zoneX = BALL_MARGIN + BALL_SIZE;
+    if (state.ballEdge === 'left') {
+      return clientX <= zoneX;
+    }
+    return clientX >= window.innerWidth - zoneX;
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    ballHover = ballHoverZoneActive(e.clientX, e.clientY);
+    applyBallVisibility();
+  });
+  ball.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragMode = 'ball';
+    dragMoved = false;
+    host.classList.add('no-transition');
+    const rect = host.getBoundingClientRect();
+    hostStartX = rect.left;
+    hostStartY = rect.top;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+  });
+  ball.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setCollapsed(false);
+    }
+  });
+
+  /* ── 状态切换与定位 ── */
+  function setCollapsed(collapsed) {
+    state.collapsed = collapsed;
+    toggleSettings(false);
+    panel.classList.toggle('hidden', collapsed);
+    ball.classList.toggle('hidden', !collapsed);
+    updateBallBadge();
+    host.classList.add('no-transition');
+    positionHost();
+    // 等位置先落定再恢复过渡，避免展开/折叠时整块横跨屏幕
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => host.classList.remove('no-transition'))
+    );
+    saveState();
+  }
+
+  function ballPeeking() {
+    return ballHover || items.size > 0;
+  }
+
+  function applyBallVisibility() {
+    if (!state.collapsed) return;
+    if (dragMode !== 'ball') positionBall();
+  }
+
+  function updateBallBadge() {
+    ballBadge.textContent = items.size > 99 ? '99+' : String(items.size);
+    ballBadge.classList.toggle('hidden', items.size === 0);
+    applyBallVisibility();
+  }
+
+  function ballDockXY(edge, pos, peek) {
+    const spanY = Math.max(0, window.innerHeight - BALL_SIZE);
+    const posY = clampNum(pos * spanY, 0, spanY);
+    // 悬浮球只支持左右贴边
+    if (edge === 'left') {
+      return [peek ? BALL_MARGIN : BALL_STRIP - BALL_SIZE, posY];
+    }
+    return [
+      peek
+        ? window.innerWidth - BALL_SIZE - BALL_MARGIN
+        : window.innerWidth - BALL_STRIP,
+      posY
+    ];
+  }
+
+  function positionBall() {
+    const [x, y] = ballDockXY(state.ballEdge, state.ballPos, ballPeeking());
+    host.style.left = x + 'px';
+    host.style.top = y + 'px';
+  }
+
+  function positionPanelDefault() {
+    const w = panel.offsetWidth || 336;
+    const h = panel.offsetHeight;
+    host.style.left = window.innerWidth - w - 16 + 'px';
+    host.style.top = window.innerHeight - h - 16 + 'px';
+  }
+
+  function placePanelAt(x, y) {
+    const w = panel.offsetWidth || 336;
+    const h = panel.offsetHeight;
+    host.style.left = clampNum(x, 0, Math.max(0, window.innerWidth - w)) + 'px';
+    host.style.top = clampNum(y, 0, Math.max(0, window.innerHeight - h)) + 'px';
+  }
+
+  function positionHost() {
+    if (state.collapsed) {
+      positionBall();
+    } else if (state.panelX !== null && state.panelY !== null) {
+      placePanelAt(state.panelX, state.panelY);
+    } else {
+      positionPanelDefault();
+    }
+  }
+
+  function snapBallToEdge() {
+    const rect = host.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    // 只贴左右边：球心离哪条竖边近就贴哪边
+    state.ballEdge = cx <= window.innerWidth - cx ? 'left' : 'right';
+    const spanY = Math.max(1, window.innerHeight - BALL_SIZE);
+    state.ballPos = clampNum((cy - BALL_SIZE / 2) / spanY, 0, 1);
+
+    // 松手后用力点的 left/top 过渡到贴边位置，球平滑滑出吸附
+    positionBall();
+    saveState();
+  }
+
+  function saveState() {
+    stateDirty = true;
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(async () => {
+      stateDirty = false;
+      try {
+        await chrome.storage.local.set({ [STATE_KEY]: state });
+      } catch {
+        // 存储不可用时本次状态仍生效，只是不持久化
+      }
+    }, 300);
+  }
+
+  window.addEventListener('resize', () => positionHost());
+  // 刷新/关闭前立即落盘，避免 300ms 防抖还没到就跳页导致位置丢失
+  window.addEventListener('pagehide', () => {
+    if (!stateDirty) return;
+    window.clearTimeout(saveTimer);
+    chrome.storage.local.set({ [STATE_KEY]: state }).catch(() => {});
+  });
+
+  // 初始化定位：按记忆的折叠态与位置显示面板或悬浮球
+  if (state.collapsed) {
+    panel.classList.add('hidden');
+    ball.classList.remove('hidden');
+    positionHost();
+  } else {
+    panel.classList.remove('hidden');
+    ball.classList.add('hidden');
+    positionHost();
+  }
 
   /* ── Settings popup ── 齿轮打开设置弹窗，语言选择即时生效 */
   let settingsOpen = false;
@@ -1540,6 +1840,13 @@ import {
       });
       return response && isHttpUrl(response.url) ? response.url : '';
     } catch (error) {
+      // 扩展被重新加载后，旧页面残留的 content script 上下文失效，
+      // 此时 chrome.runtime 调用必然抛 "Extension context invalidated"，
+      // 属正常生命周期现象，静默处理，不当作错误上报
+      const message = String((error && error.message) || '');
+      if (/extension context invalidated/i.test(message)) {
+        return '';
+      }
       console.warn('resolve doubao video failed:', error);
       return '';
     }
@@ -1590,6 +1897,7 @@ import {
     btnSelectMode.disabled = items.size === 0;
     list.textContent = '';
     list.classList.toggle('has-items', items.size > 0);
+    updateBallBadge();
 
     if (!items.size) {
       const panelStatus = getPanelStatusCopy(statusCode);
@@ -1602,12 +1910,22 @@ import {
       text.textContent = panelStatus.emptyText;
       empty.append(icon, text);
       list.appendChild(empty);
+      reanchorPanel();
       return;
     }
 
     for (const [url, item] of items) {
       list.appendChild(buildCard(url, item));
     }
+    reanchorPanel();
+  }
+
+  // 用户没拖过面板（没有记忆位置）时，列表内容增减都锚在右下角，避免超出视口
+  function reanchorPanel() {
+    if (state.collapsed || state.panelX !== null || state.panelY !== null) {
+      return;
+    }
+    positionPanelDefault();
   }
 
   function buildCard(url, item) {

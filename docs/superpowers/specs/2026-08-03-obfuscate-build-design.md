@@ -23,6 +23,7 @@
 - esbuild 构建配置在 build 模式下开启 `minify: true`（先快速压缩，缩小输入体积，混淆器产物更紧凑）；watch 模式保持不压缩。通过 `createBuildOptions(entryConfig, { minify })` 传参与区分。
 
 ### 统一全保守配置
+
 三个入口 `service-worker.js` / `content-panel.js` / `page-hook.js` 使用同一保守档，不区分强度。核心保留 esbuild `minify` 的压缩与 `identifierNamesGenerator` 的标识符替换，其余强语义开关全部关闭：
 
 ```js
@@ -50,17 +51,20 @@ const CONSERVATIVE = {
 ```
 
 保留项作用：
+
 - `stringArray` + `stringArrayEncoding: ['base64']`：字符串字面量抽入数组并 base64，突破主逻辑阅读。
 - `identifierNamesGenerator: 'hexadecimal'`：变量/函数标识符替换为十六进制短名。
 - `renameProperties` 关闭：避免改写对象属性名，防止破坏 `chrome.*`、消息类型、`window.postMessage` payload 字段。
 
 关闭项作用（防反调试/美化逻辑，扩展场景易误触发）：
+
 - `selfDefending`：美化/`eval` 触发会抛异常甚至卡死，关闭。
 - `debugProtection`：防 DevTools，可能干扰控制台调试，关闭。
 - `disableConsoleOutput`：关闭（保留 console）。
 - `controlFlowFlattening` / `deadCodeInjection`：控制流平坦化与死代码注入拖慢注入、膨胀产物，关闭。
 
 ### 产物形态
+
 - 不改变输出文件路径与文件名，manifest 引用不变。
 - 混淆只改写字面量值与标识符，不触碰跨文件消息契约的字面量内容（字符串数组编码后解码仍是原值）。
 - 混淆时按浏览器脚本语境处理，不使用 Node 特有补偿选项。
@@ -82,6 +86,7 @@ const CONSERVATIVE = {
 - 浏览器实测（用户执行）：加载 `dist/` 下载图片/视频、豆包视频 fallback 解码、面板交互三条路径正常。
 
 ## 非目标（YAGNI）
+
 - 不做双档混淆（全量 vs 保守），统一保守档。
 - 不加密产物（Chrome 扩展最终要明文执行，加密无意义）。
 - 不改运行时源码以适配混淆。

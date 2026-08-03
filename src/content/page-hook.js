@@ -117,7 +117,8 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
         bodyText:
           method === 'GET' || method === 'HEAD'
             ? ''
-            : await request.clone().text()
+            : await request.clone().text(),
+        credentials: request.credentials
       };
     } catch (error) {
       console.debug('wm hook capture chain request failed:', error);
@@ -136,11 +137,14 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
     if (!latestChainRequest?.url) return false;
 
     try {
-      const { source, url, method, headers, bodyText } = latestChainRequest;
+      const { source, url, method, headers, bodyText, credentials } =
+        latestChainRequest;
       const init = {
         method,
         headers,
-        credentials: 'include',
+        // 沿用原始请求的 credentials，别强制 include：
+        // 跨域子域接口多用通配 ACAO，include 会被浏览器判跨域直接 Failed to fetch
+        credentials: credentials || 'same-origin',
         cache: 'no-store'
       };
       if (method !== 'GET' && method !== 'HEAD' && bodyText) {
@@ -314,7 +318,10 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
           headers: (this.__wmChainHeaders || []).filter(([name]) =>
             shouldKeepHeader(name)
           ),
-          bodyText
+          bodyText,
+          // XHR 默认不发跨域 cookie，等价 fetch 的 same-origin；
+          // 显式开了 withCredentials 才需要 include
+          credentials: this.withCredentials ? 'include' : 'same-origin'
         };
       }
       return originalSend.call(this, body);
