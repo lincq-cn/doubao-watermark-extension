@@ -7,8 +7,10 @@
 
 body {
   font-family:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP',
+    'Noto Sans KR', 'Apple SD Gothic Neo', 'Leelawadee UI', Tahoma,
+    'Noto Sans Thai', 'Noto Sans Arabic', sans-serif;
   overflow: hidden;
   color: #1f2329;
 }
@@ -730,4 +732,26 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+
+/* ═══════════ 阿拉伯语 RTL：镜像侧栏 / 聊天区 / 面板位置 ═══════════ */
+html[dir='rtl'] .sidebar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid #eceef2;
+}
+
+html[dir='rtl'] .chat {
+  margin-left: 0;
+  margin-right: 216px;
+}
+
+html[dir='rtl'] .wm-host {
+  right: auto;
+  left: 18px;
+}
+
+html[dir='rtl'] .msg-user .bubble {
+  border-radius: 16px 16px 16px 4px;
 }

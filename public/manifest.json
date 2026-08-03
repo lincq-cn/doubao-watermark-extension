@@ -33,7 +33,7 @@
       "run_at": "document_idle"
     }
   ],
-  "default_locale": "zh_CN",
+  "default_locale": "en",
   "description": "__MSG_appDescription__",
   "host_permissions": [
     "https://doubao.com/*",

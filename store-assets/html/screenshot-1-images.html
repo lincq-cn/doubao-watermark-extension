@@ -3,16 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="stylesheet" href="shared.css" />
-    <title>截图 1 · 图片无水印下载</title>
+    <title data-i18n="s1Title">截图 1 · 图片无水印下载</title>
   </head>
   <body class="canvas-1280 brand-bg">
     <div class="headline">
       <h1>
-        AI 图片 · 无水印原图一键保存<span class="site-pill"
-          >doubao.com · dola.com</span
-        >
+        <span data-i18n="s1H1">AI 图片 · 无水印原图一键保存</span
+        ><span class="site-pill">doubao.com · dola.com</span>
       </h1>
-      <p>自动捕获会话中的生成图片，绕过水印直存高清原图</p>
+      <p data-i18n="s1Sub">自动捕获会话中的生成图片，绕过水印直存高清原图</p>
     </div>
 
     <div class="browser">
@@ -23,21 +22,21 @@
       <div class="scene">
         <aside class="sidebar">
           <div class="sb-brand">
-            <div class="sb-logo">豆</div>
-            <div class="sb-name">豆包</div>
+            <div class="sb-logo" data-i18n="sbLogo">豆</div>
+            <div class="sb-name" data-i18n="brandName">豆包</div>
           </div>
-          <div class="sb-new">＋ 新对话</div>
-          <div class="sb-section">最近对话</div>
-          <div class="sb-item active">樱花少女头像生成</div>
-          <div class="sb-item">海边日落视频</div>
-          <div class="sb-item">猫咪插画四宫格</div>
-          <div class="sb-item">赛博城市夜景</div>
+          <div class="sb-new" data-i18n="newChat">＋ 新对话</div>
+          <div class="sb-section" data-i18n="recent">最近对话</div>
+          <div class="sb-item active" data-i18n="item1">樱花少女头像生成</div>
+          <div class="sb-item" data-i18n="item2">海边日落视频</div>
+          <div class="sb-item" data-i18n="item3">猫咪插画四宫格</div>
+          <div class="sb-item" data-i18n="item4">赛博城市夜景</div>
         </aside>
 
         <main class="chat">
           <div class="chat-col">
             <div class="msg-user">
-              <div class="bubble">
+              <div class="bubble" data-i18n="s1User">
                 帮我画四张不同风格的插画：日落山脉、樱花、猫咪和赛博城市夜景
               </div>
             </div>
@@ -45,7 +44,7 @@
               <div class="ai-avatar">✨</div>
               <div class="ai-body">
                 <div class="ai-card">
-                  <div class="ai-text">
+                  <div class="ai-text" data-i18n="s1Ai">
                     好的，已为你生成 4 张插画，点击图片可查看大图：
                   </div>
                   <div class="ai-grid">
@@ -66,11 +65,12 @@
             <div class="header">
               <div class="header-main">
                 <img class="logo" src="../../public/icon128.png" alt="" />
-                <span class="title">无水印素材</span>
+                <span class="title" data-i18n="panelTitle">无水印素材</span>
               </div>
               <div class="header-actions">
                 <div class="count-badge">
-                  <span class="count-badge-label">素材数</span
+                  <span class="count-badge-label" data-i18n="countLabel"
+                    >素材数</span
                   ><span class="count-badge-value">4</span>
                 </div>
                 <button class="collapse-btn">▾</button>
@@ -79,32 +79,36 @@
             <div class="list">
               <div class="card">
                 <div class="thumb t1"><span>🌄</span></div>
-                <span class="card-tag">图片</span
+                <span class="card-tag" data-i18n="tagImage">图片</span
                 ><button class="card-download always-show">⬇</button>
               </div>
               <div class="card">
                 <div class="thumb t2"><span>🌸</span></div>
-                <span class="card-tag">图片</span
+                <span class="card-tag" data-i18n="tagImage">图片</span
                 ><button class="card-download">⬇</button>
               </div>
               <div class="card">
                 <div class="thumb t3"><span>🐱</span></div>
-                <span class="card-tag">图片</span
+                <span class="card-tag" data-i18n="tagImage">图片</span
                 ><button class="card-download">⬇</button>
               </div>
               <div class="card">
                 <div class="thumb t4"><span>🌃</span></div>
-                <span class="card-tag">图片</span
+                <span class="card-tag" data-i18n="tagImage">图片</span
                 ><button class="card-download">⬇</button>
               </div>
             </div>
             <div class="footer">
               <div class="batch-bar">
-                <span class="batch-info">已选 <strong>0</strong> 项</span>
+                <span class="batch-info" data-i18n-html="selected"
+                  >已选 <strong>0</strong> 项</span
+                >
                 <div class="batch-actions">
-                  <button class="btn-select-all">全选</button>
-                  <button class="btn-cancel">取消</button>
-                  <button class="btn-confirm">下载</button>
+                  <button class="btn-select-all" data-i18n="selectAll">
+                    全选
+                  </button>
+                  <button class="btn-cancel" data-i18n="cancel">取消</button>
+                  <button class="btn-confirm" data-i18n="download">下载</button>
                 </div>
               </div>
               <div class="action-row">
@@ -122,7 +126,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  全部下载
+                  <span data-i18n="downloadAll">全部下载</span>
                 </button>
                 <button class="btn-select-mode">
                   <svg
@@ -139,7 +143,7 @@
                       d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
                     />
                   </svg>
-                  勾选下载
+                  <span data-i18n="selectMode">勾选下载</span>
                 </button>
               </div>
             </div>
@@ -147,5 +151,7 @@
         </div>
       </div>
     </div>
+    <script src="i18n/strings.js"></script>
+    <script src="i18n.js"></script>
   </body>
 </html>
