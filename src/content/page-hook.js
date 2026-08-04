@@ -197,8 +197,31 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
       const url = getRequestUrl(args[0]);
       const skillPack = matchSkillPack(url);
 
-      // 技能包接口直接喂预置假数据解锁入口，请求根本不出页面
+      // 技能包接口：转发真实请求拿真实响应，把假数据里的解锁技能
+      // 覆盖上去，其余技能（含 image_generation 模板配置）原样保留；
+      // 转发/合并失败时回退到纯假数据，保证入口始终可解锁
       if (skillPack) {
+        try {
+          const realResponse = await nativeFetch(...args);
+          const realText = await realResponse.clone().text();
+          const merged = mergeSkillPackResponse(
+            realText,
+            skillPack === 'dola'
+              ? dolaSkillPackResponse
+              : doubaoSkillPackResponse
+          );
+          if (merged) {
+            return rebuildTextResponse(realResponse, merged);
+          }
+          console.warn(
+            'wm hook skill pack merge failed, fallback to fake data'
+          );
+        } catch (error) {
+          console.warn(
+            'wm hook skill pack forward failed, fallback to fake data:',
+            error.message || error
+          );
+        }
         return buildJsonResponse(
           skillPack === 'dola' ? dolaSkillPackResponse : doubaoSkillPackResponse
         );
@@ -259,13 +282,25 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
         this.addEventListener('load', function onLoad() {
           try {
             if (skillPack) {
+              // 同样走合并：真实响应为基底覆盖假数据解锁技能，失败回退假数据
+              const text = readXhrText(this);
+              const merged =
+                text == null
+                  ? null
+                  : mergeSkillPackResponse(
+                      text,
+                      skillPack === 'dola'
+                        ? dolaSkillPackResponse
+                        : doubaoSkillPackResponse
+                    );
               overrideXhrResponse(
                 this,
-                JSON.stringify(
-                  skillPack === 'dola'
-                    ? dolaSkillPackResponse
-                    : doubaoSkillPackResponse
-                )
+                merged ||
+                  JSON.stringify(
+                    skillPack === 'dola'
+                      ? dolaSkillPackResponse
+                      : doubaoSkillPackResponse
+                  )
               );
               return;
             }
@@ -364,6 +399,31 @@ import dolaSkillPackResponse from './dola-skill-pack-response.json';
         return parsedJson;
       }
     });
+  }
+
+  /* ── 技能包响应合并 ──
+     真实响应为基底，假数据 data 按技能 key 浅覆盖：
+     deep_search / video_generation 用假数据解锁版，其余技能
+     （image_generation 等）原样保留，避免生图入口/模板列表缺失 */
+
+  function mergeSkillPackResponse(realText, fakePack) {
+    try {
+      const realJson = JSON.parse(realText);
+      if (realJson == null || typeof realJson !== 'object') {
+        return null;
+      }
+      const fakeData = fakePack && fakePack.data;
+      if (fakeData != null && typeof fakeData === 'object') {
+        const baseData = realJson.data;
+        realJson.data =
+          baseData != null && typeof baseData === 'object'
+            ? { ...baseData, ...fakeData }
+            : { ...fakeData };
+      }
+      return JSON.stringify(realJson);
+    } catch {
+      return null;
+    }
   }
 
   /* ── 响应改写：时长选项注入 15s ── */

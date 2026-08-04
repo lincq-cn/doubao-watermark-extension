@@ -1,6 +1,6 @@
 {
   "name": "doubao-watermark-extension",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "豆包/即梦无水印扩展的工程化源码项目。",

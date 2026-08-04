@@ -29,7 +29,7 @@ pnpm check          # format:check + lint + build，提交前必跑
 三个运行入口，职责完全分离：
 
 - **[src/content/page-hook.js](src/content/page-hook.js)** — 核心拦截引擎。以 `world: "MAIN"` + `document_start` 注入页面主世界，patch `window.fetch` 和 `XMLHttpRequest.prototype.open`，拦 3 类接口：
-  1. `samantha/skill/pack`（请求阶段）：直接返回预置假数据 JSON（与 hook 同目录的两个 `*-skill-pack-response.json`，构建期内联），解锁技能入口；
+  1. `samantha/skill/pack`（请求阶段）：原生转发真实请求，以真实响应为基底、预置假数据（与 hook 同目录的两个 `*-skill-pack-response.json`，构建期内联）按技能 key 浅覆盖解锁 `deep_search` / `video_generation`，其余技能（如 `image_generation`）原样保留——否则生图入口的模板列表会因缺技能数据不渲染；转发/合并失败时回退纯假数据；
   2. `alice/slot/action_bar_v3/get_item_conf`（响应阶段）：改写响应 JSON，向「时长」选项注入 15s；
   3. `im/chain/single`（响应阶段）：解析会话消息，提取 `image_ori_raw` 图片地址（缩略图取同节点 `image_thumb` / `image_preview_resize` / `image_preview`）；Dola 视频的 base64 `main_url` 就地解码，豆包视频的 `fallback_api` 在跨域 CDN 上（页面里 fetch 会被 CORS 拦），交给 background 二次请求并解码 `main_url` token。
 
