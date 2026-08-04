@@ -52,7 +52,7 @@
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShortName__",
   "permissions": ["downloads", "storage"],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "web_accessible_resources": [
     {
       "matches": [
